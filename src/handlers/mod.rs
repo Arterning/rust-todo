@@ -179,20 +179,18 @@ pub async fn update_todo(
 
     let due_date = form.due_date.map(|d| {
         if d.is_empty() {
-            None
+            String::new()
         } else {
-            Some(
-                chrono::NaiveDateTime::parse_from_str(&d, "%Y-%m-%dT%H:%M")
-                    .ok()
-                    .map(|dt| {
-                        chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(
-                            dt,
-                            chrono::Utc,
-                        )
-                        .to_rfc3339()
-                    })
-                    .unwrap_or(d),
-            )
+            chrono::NaiveDateTime::parse_from_str(&d, "%Y-%m-%dT%H:%M")
+                .ok()
+                .map(|dt| {
+                    chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(
+                        dt,
+                        chrono::Utc,
+                    )
+                    .to_rfc3339()
+                })
+                .unwrap_or(d)
         }
     });
 
