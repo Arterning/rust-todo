@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Todo List{% endblock %}
+
+{% block content %}
+<div class="px-4 sm:px-0">
+    <!-- Add New Todo Form -->
+    <div class="bg-white shadow rounded-lg p-6 mb-6 fade-in">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">添加新任务</h2>
+        <form action="/todos" method="POST" class="space-y-4">
+            <div>
+                <label for="title" class="block text-sm font-medium text-gray-700">标题 *</label>
+                <input type="text" name="title" id="title" required
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-4 py-2 border">
+            </div>
+
+            <div>
+                <label for="description" class="block text-sm font-medium text-gray-700">描述</label>
+                <textarea name="description" id="description" rows="3"
+                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-4 py-2 border"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                    <label for="priority" class="block text-sm font-medium text-gray-700">优先级</label>
+                    <select name="priority" id="priority"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-4 py-2 border">
+                        <option value="low">低</option>
+                        <option value="medium" selected>中</option>
+                        <option value="high">高</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="category" class="block text-sm font-medium text-gray-700">分类</label>
+                    <input type="text" name="category" id="category" list="categories"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-4 py-2 border">
+                    <datalist id="categories">
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+
+                <div>
+                    <label for="due_date" class="block text-sm font-medium text-gray-700">截止日期</label>
+                    <input type="datetime-local" name="due_date" id="due_date"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-4 py-2 border">
+                </div>
+            </div>
+
+            <div>
+                <button type="submit"
+                        class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    添加任务
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Filter Section -->
+    {% if !categories.is_empty() %}
+    <div class="bg-white shadow rounded-lg p-4 mb-6">
+        <div class="flex flex-wrap gap-2">
+            <span class="text-sm font-medium text-gray-700 self-center">分类筛选：</span>
+            <a href="/" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-200 text-gray-800 hover:bg-gray-300">
+                全部
+            </a>
+            {% for cat in categories %}
+            <a href="/?category={{ cat }}" class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-indigo-100 text-indigo-800 hover:bg-indigo-200">
+                {{ cat }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-3 mb-6">
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <dt class="text-sm font-medium text-gray-500 truncate">总任务</dt>
+                <dd class="mt-1 text-3xl font-semibold text-gray-900">{{ todos.len() }}</dd>
+            </div>
+        </div>
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <dt class="text-sm font-medium text-gray-500 truncate">已完成</dt>
+                <dd class="mt-1 text-3xl font-semibold text-green-600">
+                    {{ todos.iter().filter(|t| t.completed).count() }}
+                </dd>
+            </div>
+        </div>
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="px-4 py-5 sm:p-6">
+                <dt class="text-sm font-medium text-gray-500 truncate">待完成</dt>
+                <dd class="mt-1 text-3xl font-semibold text-orange-600">
+                    {{ todos.iter().filter(|t| !t.completed).count() }}
+                </dd>
+            </div>
+        </div>
+    </div>
+
+    <!-- Todo List -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+            <h2 class="text-lg font-medium text-gray-900">任务列表</h2>
+        </div>
+
+        {% if todos.is_empty() %}
+        <div class="px-4 py-12 text-center">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <p class="mt-2 text-sm text-gray-500">暂无任务，开始添加第一个吧！</p>
+        </div>
+        {% else %}
+        <ul role="list" class="divide-y divide-gray-200">
+            {% for todo in todos %}
+            <li class="px-4 py-4 sm:px-6 hover:bg-gray-50 transition-colors {% if todo.completed %}opacity-60{% endif %}">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center min-w-0 flex-1">
+                        <input type="checkbox" {% if todo.completed %}checked{% endif %}
+                               onchange="toggleComplete({{ todo.id }})"
+                               class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded cursor-pointer">
+
+                        <div class="ml-4 flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <p class="text-base font-medium text-gray-900 {% if todo.completed %}line-through{% endif %}">
+                                    {{ todo.title }}
+                                </p>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ todo.priority().color_class() }}">
+                                    {{ todo.priority().as_str() }}
+                                </span>
+                                {% if todo.category.is_some() %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                    {{ todo.category.as_ref().unwrap() }}
+                                </span>
+                                {% endif %}
+                                {% if todo.is_overdue() %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                    已逾期
+                                </span>
+                                {% endif %}
+                            </div>
+
+                            {% if todo.description.is_some() %}
+                            <p class="text-sm text-gray-600 mt-1">{{ todo.description.as_ref().unwrap() }}</p>
+                            {% endif %}
+
+                            <div class="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                                {% if todo.due_date.is_some() %}
+                                <span>📅 {{ todo.due_date.as_ref().unwrap() }}</span>
+                                {% endif %}
+                                <span>创建于: {{ todo.created_at }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ml-4 flex items-center gap-2">
+                        <a href="/todos/{{ todo.id }}/edit"
+                           class="inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                            编辑
+                        </a>
+                        <button onclick="confirmDelete({{ todo.id }}, '{{ todo.title }}')"
+                                class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                            删除
+                        </button>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
