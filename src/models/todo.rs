@@ -59,7 +59,7 @@ impl Todo {
     pub fn is_overdue(&self) -> bool {
         if let Some(due_date_str) = &self.due_date {
             if let Ok(due_date) = DateTime::parse_from_rfc3339(due_date_str) {
-                return due_date < Utc::now().into() && !self.completed;
+                return due_date.with_timezone(&Utc) < Utc::now() && !self.completed;
             }
         }
         false

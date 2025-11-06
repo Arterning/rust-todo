@@ -87,7 +87,7 @@
             <div class="px-4 py-5 sm:p-6">
                 <dt class="text-sm font-medium text-gray-500 truncate">已完成</dt>
                 <dd class="mt-1 text-3xl font-semibold text-green-600">
-                    {{ todos.iter().filter(|t| t.completed).count() }}
+                    {{ completed_count }}
                 </dd>
             </div>
         </div>
@@ -95,7 +95,7 @@
             <div class="px-4 py-5 sm:p-6">
                 <dt class="text-sm font-medium text-gray-500 truncate">待完成</dt>
                 <dd class="mt-1 text-3xl font-semibold text-orange-600">
-                    {{ todos.iter().filter(|t| !t.completed).count() }}
+                    {{ pending_count }}
                 </dd>
             </div>
         </div>

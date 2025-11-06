@@ -17,6 +17,8 @@ use crate::{
 struct IndexTemplate {
     todos: Vec<Todo>,
     categories: Vec<String>,
+    completed_count: usize,
+    pending_count: usize,
 }
 
 #[derive(Template)]
@@ -77,7 +79,14 @@ pub async fn index(
 
     match (todos, categories) {
         (Ok(todos), Ok(categories)) => {
-            html_response(IndexTemplate { todos, categories })
+            let completed_count = todos.iter().filter(|t| t.completed).count();
+            let pending_count = todos.iter().filter(|t| !t.completed).count();
+            html_response(IndexTemplate {
+                todos,
+                categories,
+                completed_count,
+                pending_count,
+            })
         }
         (Err(e), _) | (_, Err(e)) => (
             StatusCode::INTERNAL_SERVER_ERROR,
@@ -168,22 +177,22 @@ pub async fn update_todo(
 
     let completed = form.completed.is_some();
 
-    let due_date = form.due_date.and_then(|d| {
+    let due_date = form.due_date.map(|d| {
         if d.is_empty() {
-            Some(None)
+            None
         } else {
-            chrono::NaiveDateTime::parse_from_str(&d, "%Y-%m-%dT%H:%M")
-                .ok()
-                .map(|dt| {
-                    Some(
+            Some(
+                chrono::NaiveDateTime::parse_from_str(&d, "%Y-%m-%dT%H:%M")
+                    .ok()
+                    .map(|dt| {
                         chrono::DateTime::<chrono::Utc>::from_naive_utc_and_offset(
                             dt,
                             chrono::Utc,
                         )
-                        .to_rfc3339(),
-                    )
-                })
-                .unwrap_or(Some(d))
+                        .to_rfc3339()
+                    })
+                    .unwrap_or(d),
+            )
         }
     });
 
